@@ -59,7 +59,7 @@ try {
 } catch (mysqli_sql_exception $error) {
     error_log($error->getMessage());
     $mensaje = $error->getCode() === 1146
-        ? 'Las tablas no existen. Ejecuta el script database.sql.'
+        ? 'Error.'
         : 'No se pudo completar la operación en la base de datos.';
     Controller::responder(500, ['error' => $mensaje]);
 } catch (RuntimeException $error) {
