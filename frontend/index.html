@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gestión de Gimnasio</title>
+
+    <!-- Bootstrap 5.3 -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX"
+      crossorigin="anonymous"
+    />
+    <link href="assets/css/styles.css" rel="stylesheet" />
+  </head>
+
+  <body class="bg-body-tertiary">
+    <nav class="navbar bg-primary shadow-sm mb-4" data-bs-theme="dark">
+      <div class="container">
+        <span class="navbar-brand mb-0 h1">Gestión de Gimnasio</span>
+        <span class="navbar-text small">Miembros, entrenadores y sesiones de entrenamiento</span>
+      </div>
+    </nav>
+
+    <main class="container pb-5">
+      <ul class="nav nav-tabs mb-4" id="pestanas" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button
+            class="nav-link active"
+            id="tab-miembros"
+            data-bs-toggle="tab"
+            data-bs-target="#panel-miembros"
+            type="button"
+            role="tab"
+            aria-controls="panel-miembros"
+            aria-selected="true"
+          >
+            Miembros
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button
+            class="nav-link"
+            id="tab-entrenadores"
+            data-bs-toggle="tab"
+            data-bs-target="#panel-entrenadores"
+            type="button"
+            role="tab"
+            aria-controls="panel-entrenadores"
+            aria-selected="false"
+          >
+            Entrenadores
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button
+            class="nav-link"
+            id="tab-sesiones"
+            data-bs-toggle="tab"
+            data-bs-target="#panel-sesiones"
+            type="button"
+            role="tab"
+            aria-controls="panel-sesiones"
+            aria-selected="false"
+          >
+            Sesiones de entrenamiento
+          </button>
+        </li>
+      </ul>
+
+      <div class="tab-content">
+        <!-- MIEMBROS -->
+        <section
+          class="tab-pane fade show active"
+          id="panel-miembros"
+          role="tabpanel"
+          aria-labelledby="tab-miembros"
+        >
+          <div class="row g-4">
+            <div class="col-lg-4">
+              <div class="card shadow-sm">
+                <div class="card-header text-bg-primary" id="tituloFormMiembro">Nuevo miembro</div>
+                <div class="card-body">
+                  <form id="formMiembro" novalidate>
+                    <input type="hidden" id="miembroId" name="id" />
+
+                    <div class="mb-3">
+                      <label for="miembroNombre" class="form-label">Nombre</label>
+                      <input
+                        type="text"
+                        class="form-control"
+                        id="miembroNombre"
+                        name="nombre"
+                        maxlength="80"
+                        required
+                      />
+                      <div class="invalid-feedback">Ingresa el nombre.</div>
+                    </div>
+
+                    <div class="mb-3">
+                      <label for="miembroApellido" class="form-label">Apellido</label>
+                      <input
+                        type="text"
+                        class="form-control"
+                        id="miembroApellido"
+                        name="apellido"
+                        maxlength="80"
+                        required
+                      />
+                      <div class="invalid-feedback">Ingresa el apellido.</div>
+                    </div>
+
+                    <div class="mb-3">
+                      <label for="miembroFechaNacimiento" class="form-label">Fecha de nacimiento</label>
+                      <input
+                        type="date"
+                        class="form-control"
+                        id="miembroFechaNacimiento"
+                        name="fecha_nacimiento"
+                        min="1900-01-01"
+                        required
+                      />
+                      <div class="invalid-feedback">Ingresa una fecha válida (no posterior a hoy).</div>
+                    </div>
+
+                    <div class="mb-3">
+                      <label for="miembroMembresia" class="form-label">Tipo de membresía</label>
+                      <select class="form-select" id="miembroMembresia" name="tipo_membresia" required>
+                        <option value="">Selecciona una membresía</option>
+                        <option value="Mensual">Mensual</option>
+                        <option value="Trimestral">Trimestral</option>
+                        <option value="Semestral">Semestral</option>
+                        <option value="Anual">Anual</option>
+                      </select>
+                      <div class="invalid-feedback">Selecciona el tipo de membresía.</div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                      <button type="submit" class="btn btn-success" id="btnGuardarMiembro">Guardar</button>
+                      <button type="button" class="btn btn-outline-secondary d-none" id="btnCancelarMiembro">
+                        Cancelar
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-8">
+              <div id="mensajeMiembros" class="mb-2 d-none" role="status" aria-live="polite"></div>
+              <div class="card shadow-sm">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                  <span class="fw-bold">Miembros registrados</span>
+                  <span class="badge rounded-pill text-bg-primary" id="totalMiembros">0</span>
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-striped table-hover align-middle mb-0">
+                    <thead class="table-dark">
+                      <tr>
+                        <th scope="col">#</th>
+                        <th scope="col">Nombre</th>
+                        <th scope="col">Apellido</th>
+                        <th scope="col">Fecha de nacimiento</th>
+                        <th scope="col">Membresía</th>
+                        <th scope="col" class="text-end">Acciones</th>
+                      </tr>
+                    </thead>
+                    <tbody id="tablaMiembros"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ENTRENADORES -->
+        <section
+          class="tab-pane fade"
+          id="panel-entrenadores"
+          role="tabpanel"
+          aria-labelledby="tab-entrenadores"
+        >
+          <div class="row g-4">
+            <div class="col-lg-4">
+              <div class="card shadow-sm">
+                <div class="card-header text-bg-primary" id="tituloFormEntrenador">Nuevo entrenador</div>
+                <div class="card-body">
+                  <form id="formEntrenador" novalidate>
+                    <input type="hidden" id="entrenadorId" name="id" />
+
+                    <div class="mb-3">
+                      <label for="entrenadorNombre" class="form-label">Nombre</label>
+                      <input
+                        type="text"
+                        class="form-control"
+                        id="entrenadorNombre"
+                        name="nombre"
+                        maxlength="120"
+                        placeholder="Ej. Carlos Rivera"
+                        required
+                      />
+                      <div class="invalid-feedback">Ingresa el nombre.</div>
+                    </div>
+
+                    <div class="mb-3">
+                      <label for="entrenadorEspecialidad" class="form-label">Especialidad</label>
+                      <input
+                        type="text"
+                        class="form-control"
+                        id="entrenadorEspecialidad"
+                        name="especialidad"
+                        maxlength="100"
+                        placeholder="Ej. Musculación, Yoga, Crossfit"
+                        required
+                      />
+                      <div class="invalid-feedback">Ingresa la especialidad.</div>
+                    </div>
+
+                    <div class="mb-3">
+                      <label for="entrenadorTelefono" class="form-label">Teléfono</label>
+                      <input
+                        type="tel"
+                        class="form-control"
+                        id="entrenadorTelefono"
+                        name="telefono"
+                        maxlength="16"
+                        pattern="\+?\d{7,15}"
+                        placeholder="0991234567"
+                        required
+                      />
+                      <div class="invalid-feedback">Entre 7 y 15 dígitos (puede iniciar con +).</div>
+                    </div>
+
+                    <div class="mb-3">
+                      <label for="entrenadorEmail" class="form-label">Email</label>
+                      <input
+                        type="email"
+                        class="form-control"
+                        id="entrenadorEmail"
+                        name="email"
+                        maxlength="150"
+                        placeholder="nombre@correo.com"
+                        required
+                      />
+                      <div class="invalid-feedback">Ingresa un email válido.</div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                      <button type="submit" class="btn btn-success" id="btnGuardarEntrenador">Guardar</button>
+                      <button type="button" class="btn btn-outline-secondary d-none" id="btnCancelarEntrenador">
+                        Cancelar
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-8">
+              <div id="mensajeEntrenadores" class="mb-2 d-none" role="status" aria-live="polite"></div>
+              <div class="card shadow-sm">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                  <span class="fw-bold">Entrenadores registrados</span>
+                  <span class="badge rounded-pill text-bg-primary" id="totalEntrenadores">0</span>
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-striped table-hover align-middle mb-0">
+                    <thead class="table-dark">
+                      <tr>
+                        <th scope="col">#</th>
+                        <th scope="col">Nombre</th>
+                        <th scope="col">Especialidad</th>
+                        <th scope="col">Teléfono</th>
+                        <th scope="col">Email</th>
+                        <th scope="col" class="text-end">Acciones</th>
+                      </tr>
+                    </thead>
+                    <tbody id="tablaEntrenadores"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SESIONES DE ENTRENAMIENTO -->
+        <section
+          class="tab-pane fade"
+          id="panel-sesiones"
+          role="tabpanel"
+          aria-labelledby="tab-sesiones"
+        >
+          <div class="row g-4">
+            <div class="col-lg-4">
+              <div class="card shadow-sm">
+                <div class="card-header text-bg-primary" id="tituloFormSesion">Nueva sesión</div>
+                <div class="card-body">
+                  <form id="formSesion" novalidate>
+                    <input type="hidden" id="sesionId" name="id" />
+
+                    <div class="mb-3">
+                      <label for="sesionMiembro" class="form-label">Miembro</label>
+                      <select class="form-select" id="sesionMiembro" name="miembro_id" required>
+                        <option value="">Selecciona un miembro</option>
+                      </select>
+                      <div class="invalid-feedback">Selecciona un miembro.</div>
+                    </div>
+
+                    <div class="mb-3">
+                      <label for="sesionEntrenador" class="form-label">Entrenador</label>
+                      <select class="form-select" id="sesionEntrenador" name="entrenador_id" required>
+                        <option value="">Selecciona un entrenador</option>
+                      </select>
+                      <div class="invalid-feedback">Selecciona un entrenador.</div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                      <div class="col-sm-7">
+                        <label for="sesionFecha" class="form-label">Fecha</label>
+                        <input
+                          type="date"
+                          class="form-control"
+                          id="sesionFecha"
+                          name="fecha"
+                          min="2000-01-01"
+                          max="2099-12-31"
+                          required
+                        />
+                        <div class="invalid-feedback">Ingresa una fecha válida.</div>
+                      </div>
+                      <div class="col-sm-5">
+                        <label for="sesionHora" class="form-label">Hora</label>
+                        <input type="time" class="form-control" id="sesionHora" name="hora" required />
+                        <div class="invalid-feedback">Ingresa la hora.</div>
+                      </div>
+                    </div>
+
+                    <div class="mb-3">
+                      <label for="sesionDuracion" class="form-label">Duración</label>
+                      <div class="input-group has-validation">
+                        <input
+                          type="number"
+                          class="form-control"
+                          id="sesionDuracion"
+                          name="duracion_minutos"
+                          min="15"
+                          max="240"
+                          step="1"
+                          value="60"
+                          required
+                        />
+                        <span class="input-group-text">minutos</span>
+                        <div class="invalid-feedback">Entre 15 y 240 minutos.</div>
+                      </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                      <button type="submit" class="btn btn-success" id="btnGuardarSesion">Guardar</button>
+                      <button type="button" class="btn btn-outline-secondary d-none" id="btnCancelarSesion">
+                        Cancelar
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-8">
+              <div id="mensajeSesiones" class="mb-2 d-none" role="status" aria-live="polite"></div>
+              <div class="card shadow-sm">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                  <span class="fw-bold">Sesiones programadas</span>
+                  <span class="badge rounded-pill text-bg-primary" id="totalSesiones">0</span>
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-striped table-hover align-middle mb-0">
+                    <thead class="table-dark">
+                      <tr>
+                        <th scope="col">#</th>
+                        <th scope="col">Miembro</th>
+                        <th scope="col">Membresía</th>
+                        <th scope="col">Entrenador</th>
+                        <th scope="col">Fecha</th>
+                        <th scope="col">Hora</th>
+                        <th scope="col" class="text-center">Duración</th>
+                        <th scope="col" class="text-end">Acciones</th>
+                      </tr>
+                    </thead>
+                    <tbody id="tablaSesiones"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Delete confirmation modal -->
+    <div
+      class="modal fade"
+      id="modalConfirmar"
+      tabindex="-1"
+      aria-labelledby="modalConfirmarTitulo"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h1 class="modal-title fs-5" id="modalConfirmarTitulo">Confirmar eliminación</h1>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+          <div class="modal-body" id="modalConfirmarTexto"></div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="button" class="btn btn-danger" id="btnConfirmar">Eliminar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script
+      src="https://code.jquery.com/jquery-3.7.1.min.js"
+      integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo="
+      crossorigin="anonymous"
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu"
+      crossorigin="anonymous"
+    ></script>
+    <script src="assets/js/app.js"></script>
+    <script src="assets/js/miembros.js"></script>
+    <script src="assets/js/entrenadores.js"></script>
+    <script src="assets/js/sesiones.js"></script>
+  </body>
+</html>
